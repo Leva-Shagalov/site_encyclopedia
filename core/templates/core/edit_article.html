@@ -29,7 +29,9 @@
     <form method="POST" id="form">
       {% csrf_token %} {{ edit_form }}
       <button type="submit">Изменить</button>
-      <button type="button" id="reset_button">Удалить</button>
+      <button type="button" id="reset_button" class="red_button">
+        Удалить
+      </button>
     </form>
   </section>
 </main>

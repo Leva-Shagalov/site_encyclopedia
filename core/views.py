@@ -41,11 +41,26 @@ def page_article(request, article_id):
     try:
         return render(request, 'core/article.html',
                             {"article":article,
-                            "content":content[0],
-                            "history":content[1:],
+                            "content":content[0]
                              })
     except IndexError:
         return HttpResponse("Извините, но у этой статьи нет провереного контента для просмотра.")
+
+def history_article(request, article_id):
+    article = get_object_or_404(Article, id=article_id)
+    content = ArticleContent.objects.filter(article=article_id).order_by('-version')
+
+    return render(request, 'core/history.html', {"article": article, 
+                                                 "content_history": content})
+
+def history_page_article(request, content_id):
+    content = get_object_or_404(ArticleContent, id=content_id)
+    article = content.article
+
+    return render(request, 'core/article.html',
+                        {"article":article,
+                        "content":content
+                         })
 
 
 def add_article(request):
@@ -72,7 +87,7 @@ def add_article(request):
                 article_content.save()
 
             article_content_version = ArticleContent.objects.filter(article=foreign_key_article).order_by('-version')[0]
-            article_content.version = article_content_version + 1
+            article_content.version = article_content_version.version + 1
             article_content.save()
 
             return redirect('/community')
@@ -95,6 +110,9 @@ def add_article_content(request, article_id):
 
             if request.user.is_authenticated:
                 article_content.author = request.user.profile
+                if request.user.is_staff:
+                    article_content.status = ArticleContent.StatusArticle.CHECKED
+
                 article_content.save()
 
             article_content_version = ArticleContent.objects.filter(article=foreign_key_article).order_by('-version')[0]
@@ -109,6 +127,8 @@ def add_article_content(request, article_id):
 
 
 def reserch_article_not_checked(request, article_id):
+    if not request.user.is_staff:
+        redirect("/")
     if article_id == 0:
         article_content = ArticleContent.objects.filter(status="NC")
         articles = []
@@ -144,9 +164,6 @@ def edit_article(request, content_id):
                 topic = article_edit_form.cleaned_data.get('topic')
                 status = article_edit_form.cleaned_data.get('status')
 
-                print(f"DEBUG: title={repr(title)}, content={repr(new_content)}, topic={repr(topic)}, status={repr(status)}")
-                print(f"DEBUG: bool(title)={bool(title)}, bool(content)={bool(new_content)}, bool(topic)={bool(topic)}, bool(status)={bool(status)}")
-
                 if not any([title, new_content, topic, status]):
                     ArticleContent.objects.get(id=content_id).delete()
                 elif not all([title, new_content, topic, status]):
@@ -154,7 +171,6 @@ def edit_article(request, content_id):
                 
                 else:
                     content = ArticleContent.objects.get(id=content_id)
-                    print(content.article.title, content.article.topic)
 
                     content.article.title = title
                     content.content = new_content

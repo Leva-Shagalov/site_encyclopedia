@@ -1,0 +1,27 @@
+{% extends 'core/base.html' %} {% block title %}<title>
+  Страница истории {{ article.title }}</title
+>{% endblock %} {% load static %} {% block header_text %}
+<p>
+  Добро пожаловать на страницу сообщества! Здесь вы найдёте информацию выложеную
+  другими игроками!
+</p>
+{% endblock %} {% block content %}
+<main class="main-content">
+  <section class="content-section">
+    <h2>История:{{article.topic.name}}:{{article.title}}</h2>
+    {% for content in content_history %}
+    <h2>
+      <a
+        class="{%if content.status == 'NC'%}not_checked{%endif%}"
+        href="{% url 'history_content' content_id=content.id %}"
+        rel="noopener noreferrer"
+      >
+        {{ content.author }}:{{ content.content|safe|slice:"3:35" }}
+        <!--Prettier ломает код. Комметарий для починки кода-->
+        {%if content.status == "NC"%} {{ content.get_status_display }} {%endif%}
+      </a>
+    </h2>
+    {% endfor %}
+  </section>
+</main>
+{% endblock %}

@@ -207,6 +207,10 @@ hr {
   background-color: darkred !important;
 }
 
+.not_checked {
+  color: darkred !important;
+}
+
 .image-placeholder {
   width: 100%;
   height: auto;

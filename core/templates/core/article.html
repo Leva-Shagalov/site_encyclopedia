@@ -1,6 +1,6 @@
 {% extends 'core/base.html' %} {% block title %}<title>
   Страница {{ article.title }}</title
->{% endblock %} {% block header_text %}
+>{% endblock %} {% load static %} {% block header_text %}
 <p>
   Добро пожаловать на страницу сообщества! Здесь вы найдёте информацию выложеную
   другими игроками!
@@ -9,22 +9,29 @@
 <main class="main-content">
   <section class="content-section">
     <h2>
+      <a
+        href="{% url 'history_article' article_id=article.id %}"
+        rel="noopener noreferrer"
+        >Посмотреть историю</a
+      >
+    </h2>
+    <h2>
       {{article.topic.name}}:{{article.title}}<a
         href="{% url 'add_article_content' article.id %}"
         rel="noopener noreferrer"
-        >҂</a
-      >
+        ><img
+          src="{% static 'img/pencil.png' %}"
+          alt="Добавить новую статью"
+          width="auto"
+          height="22px"
+      /></a>
     </h2>
     {{ content|safe }}
     <br />
     <p>Автор: {{ content.author }}</p>
     <p>Статус: {{ content.get_status_display }}</p>
-    <br />
-    <h3>
-      Прошлые версии(Заготовка к созданию просмотра истории изменения статьи):
-    </h3>
-    {% for hist in history %} {{ hist|safe }} <br />
-    {% endfor %}
+    <p>Дата написания: {{ content.date }}</p>
+    <p>Версия номер: {{ content.version }}</p>
   </section>
 </main>
 {% endblock %}

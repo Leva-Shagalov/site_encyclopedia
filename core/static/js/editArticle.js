@@ -30,6 +30,7 @@ fetch(`/api/content/${path.split("/").at(-1)}`)
       const content = tinymce.get("id_content");
 
       formElement.reset();
+      statusFieldElement.value = "";
       content.setContent("");
     });
   });

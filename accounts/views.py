@@ -43,8 +43,9 @@ def delete_profile(request):
 
         user = Profile.objects.get(id=profile_id)
         if user.id == request.user.profile.id:
-            user.user.delete()
-            user.delete()
+            user.user.is_active = False
+
+            user.user.save()
     
             return redirect("/")
         else:
