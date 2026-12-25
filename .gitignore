@@ -1,3 +1,6 @@
 
 venv/
 
+# эти две строки запрещают перенос .css файлов. Наверное...
+core/static/css/**/*.css
+core/static/css/**/*.map
